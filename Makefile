@@ -68,7 +68,7 @@ help:
 # List of iGOS packages to build.
 # This is used in build_iGOS_TMDS64EVM_fs.sh and others.
 
-IGOS_PKGS='igos-cloud-proxy vyos-1x modemmanager libgpiod ssh-tpm-agent tpm2-openssl grub2 python3-netfilterqueue openssl-3.5 openssl-fips-provider'
+IGOS_PKGS='igos-cloud-proxy vyos-1x modemmanager libgpiod ssh-tpm-agent tpm2-openssl grub2 python3-netfilterqueue openssl-3.5 openssl-fips-provider flask-react-web'
 #IGOS_PKGS='igos-cloud-proxy flask-react-web apnscripts psl-progs saml-sso iolan_apps vyos-1x vyatta-bash vyos-user-utils \
            vyatta-biosdevname vyatta-cfg vyos-http-api-tools \
            ipaddrcheck hvinfo libgpiod modemmanager uxfp-telit tfl-telit\
@@ -299,7 +299,7 @@ variantclean:
 	rm -f .kernel.built .uboot.built .filesystem.package-symlink-debs.built .filesystem.ti-linux-firmware.built \
 	 .filesystem.build-vyos-image.built .filesystem.ti-evm-fs-build.built .filesystem.built .image.built .iso.built
 	-rm -f vyos-build/packages/*
-	sudo rm -rf build 
+	sudo rm -rf build
 
 # Clean the container image.  It rarely needs rebuilding.
 containerclean:
