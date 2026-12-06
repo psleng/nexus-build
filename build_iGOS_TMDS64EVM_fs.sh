@@ -279,10 +279,26 @@ if [ ! -f "$BLT" ]; then
     trap 'rm -rf "$GPGKEYS_DIR" "$SBKEYS_DIR" "$MINISIGNKEYS_DIR" "$FIRMWAREKEYS_DIR"' EXIT
     rm -rf "$GPGKEYS_DIR" "$SBKEYS_DIR" "$MINISIGNKEYS_DIR" "$FIRMWAREKEYS_DIR"
 
-    # ISO signing (minisign): all flavors.
-    echo "=== I: $0: cloning minisign ISO signing keys from $MINISIGNKEYS_REPO_URL"
-    git clone --depth=1 "$MINISIGNKEYS_REPO_URL" "$MINISIGNKEYS_DIR"
-    SIGN_ARGS="--minisign-key-dir $MINISIGNKEYS_DIR"
+    # ISO signing (minisign): all flavors. IGOS_SIGNED_IMAGES=1 builds an
+    # image that installs only signed system images (vyos-build
+    # --require-image-signature) and needs the keys. Otherwise the ISO is
+    # signed if the keys are reachable, and a developer without access still
+    # builds: the image then asks about unsigned images (default No).
+    case "${IGOS_SIGNED_IMAGES:-}" in
+        1|true|yes|on)
+            echo "=== I: $0: IGOS_SIGNED_IMAGES set -> cloning minisign ISO signing keys from $MINISIGNKEYS_REPO_URL"
+            git clone --depth=1 "$MINISIGNKEYS_REPO_URL" "$MINISIGNKEYS_DIR"
+            SIGN_ARGS="--minisign-key-dir $MINISIGNKEYS_DIR --require-image-signature"
+            ;;
+        *)
+            echo "=== I: $0: IGOS_SIGNED_IMAGES not set -> unsigned system images are asked about"
+            if git clone --depth=1 "$MINISIGNKEYS_REPO_URL" "$MINISIGNKEYS_DIR"; then
+                SIGN_ARGS="--minisign-key-dir $MINISIGNKEYS_DIR"
+            else
+                echo "=== W: $0: minisign keys not reachable -> the ISO is not signed"
+            fi
+            ;;
+    esac
     # Firmware trust is separate from ISO/boot signing. Only public root CA
     # certificates are staged into the image; the leaf private key is not used.
     echo "=== I: $0: cloning firmware keys from $FIRMWAREKEYS_REPO_URL"

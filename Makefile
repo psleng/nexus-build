@@ -40,6 +40,11 @@ help:
 	@echo 'Boot image, e.g. "IGOS_SECURE=1 make targ-perle-igos".  The choice is'
 	@echo 'saved in $(DEFS) and reused by "make all".'
 	@echo
+	@echo 'Add IGOS_SIGNED_IMAGES=1 for an image that installs only signed system'
+	@echo 'images ("add system image", GUI, cloud) and signs its own ISO; it needs'
+	@echo 'the minisign-keys repository.  Without it unsigned images are asked'
+	@echo 'about (default No), and the ISO is signed only if the keys are reachable.'
+	@echo
 	@echo 'Then type "make all".  Type "make clean" for a clean start.'
 	@echo 'You will have to reselect the build type after doing that.'
 	@echo
@@ -68,12 +73,12 @@ help:
 # List of iGOS packages to build.
 # This is used in build_iGOS_TMDS64EVM_fs.sh and others.
 
-#IGOS_PKGS='igos-cloud-proxy vyos-1x modemmanager libgpiod uxfp-telit tfl-telit ssh-tpm-agent tacacs tpm2-openssl grub2 python3-netfilterqueue openssl-3.5 openssl-fips-provider'
-IGOS_PKGS='igos-cloud-proxy flask-react-web apnscripts psl-progs saml-sso iolan_apps vyos-1x vyatta-bash vyos-user-utils \
+#IGOS_PKGS='igos-cloud-proxy vyos-1x modemmanager libgpiod ssh-tpm-agent tpm2-openssl grub2 python3-netfilterqueue openssl-3.5 openssl-fips-provider flask-react-web ttyd'
+IGOS_PKGS='igos-cloud-proxy flask-react-web apnscripts psl-progs saml-sso iolan_apps vyos-1x vyatta-bash vyos-user-utils\
            vyatta-biosdevname vyatta-cfg vyos-http-api-tools \
            ipaddrcheck hvinfo libgpiod modemmanager uxfp-telit tfl-telit\
            libmnl libpam-radius-auth initramfs-tools libnss-mapuser \
-           ssh-tpm-agent tacacs live-boot tpm2-openssl grub2 python3-netfilterqueue openssl-3.5 openssl-fips-provider'
+           ssh-tpm-agent tacacs live-boot tpm2-openssl grub2 python3-netfilterqueue openssl-3.5 openssl-fips-provider ttyd'
 
 # Opt-in U-Boot UEFI Secure Boot, consumed by rundocker.sh/buildiGOSti.sh.
 # The targ-* rules persist it into $(DEFS) so it is chosen once (like BUILDTYPE)
@@ -83,6 +88,12 @@ IGOS_PKGS='igos-cloud-proxy flask-react-web apnscripts psl-progs saml-sso iolan_
 # the env form still wins when $(DEFS) already defines IGOS_SECURE.
 ifneq ($(origin IGOS_SECURE),command line)
 IGOS_SECURE := $(shell printenv IGOS_SECURE)
+endif
+
+# Signed-images-only build (vyos-build require_image_signature), consumed by
+# rundocker.sh/build_iGOS_TMDS64EVM_fs.sh and persisted like IGOS_SECURE.
+ifneq ($(origin IGOS_SIGNED_IMAGES),command line)
+IGOS_SIGNED_IMAGES := $(shell printenv IGOS_SIGNED_IMAGES)
 endif
 
 # BUILDTYPE below is a builds entry from ti-bdebstrap/builds.toml
@@ -96,6 +107,7 @@ targ-perle-igos:
 	@echo BUILDTYPE=bookworm-am64xx-igos >> $(DEFS)
 	@echo IGOS_PKGS="$(IGOS_PKGS)" >> $(DEFS)
 	@echo IGOS_SECURE=$(IGOS_SECURE) >> $(DEFS)
+	@echo IGOS_SIGNED_IMAGES=$(IGOS_SIGNED_IMAGES) >> $(DEFS)
 
 # target build: TI TMDS64EVM board
 targ-ti-am64x:
@@ -105,6 +117,7 @@ targ-ti-am64x:
 	@echo BUILDTYPE=bookworm-am64xx-evm >> $(DEFS)
 	@echo IGOS_PKGS="$(IGOS_PKGS)" >> $(DEFS)
 	@echo IGOS_SECURE=$(IGOS_SECURE) >> $(DEFS)
+	@echo IGOS_SIGNED_IMAGES=$(IGOS_SIGNED_IMAGES) >> $(DEFS)
 
 # target build: TI J7200 board
 targ-ti-j7200:
@@ -114,6 +127,7 @@ targ-ti-j7200:
 	@echo BUILDTYPE=bookworm-j7200-evm >> $(DEFS)
 	@echo IGOS_PKGS="$(IGOS_PKGS)" >> $(DEFS)
 	@echo IGOS_SECURE=$(IGOS_SECURE) >> $(DEFS)
+	@echo IGOS_SIGNED_IMAGES=$(IGOS_SIGNED_IMAGES) >> $(DEFS)
 
 # target build: x86_64
 targ-x86:
@@ -121,6 +135,7 @@ targ-x86:
 	@echo "$(AUTOGEN)" > $(DEFS)
 	@echo BUILDTARG=x86_64 >> $(DEFS)
 	@echo IGOS_PKGS="$(IGOS_PKGS)" >> $(DEFS)
+	@echo IGOS_SIGNED_IMAGES=$(IGOS_SIGNED_IMAGES) >> $(DEFS)
 
 
 # Base repository to use for all container build recipes.
@@ -299,7 +314,7 @@ variantclean:
 	rm -f .kernel.built .uboot.built .filesystem.package-symlink-debs.built .filesystem.ti-linux-firmware.built \
 	 .filesystem.build-vyos-image.built .filesystem.ti-evm-fs-build.built .filesystem.built .image.built .iso.built
 	-rm -f vyos-build/packages/*
-	sudo rm -rf build 
+	sudo rm -rf build
 
 # Clean the container image.  It rarely needs rebuilding.
 containerclean:
