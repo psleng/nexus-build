@@ -245,6 +245,20 @@ if [ ! -f "$BLT" ]; then
         esac
     fi
 
+    # IGOS_FUSED: the u-boot is u-boot-<machine>-fused (HS-SE tiboot3), which
+    # only a flavor naming it in uboot_payload ships: <flavor>-fused.toml
+    case "${IGOS_FUSED:-}" in
+        1|true|yes|on)
+            if [ ! -f "data/build-flavors/${BUILDFLAVOUR}-fused.toml" ]; then
+                echo "=== E: $0: IGOS_FUSED set but vyos-build has no data/build-flavors/${BUILDFLAVOUR}-fused.toml" >&2
+                echo "===    (a copy of ${BUILDFLAVOUR}.toml with uboot_payload = \"u-boot-<machine>-fused\")" >&2
+                exit 1
+            fi
+            BUILDFLAVOUR="${BUILDFLAVOUR}-fused"
+            echo "=== I: $0: IGOS_FUSED set -> flavor $BUILDFLAVOUR (u-boot for fused HS-SE SoCs)"
+            ;;
+    esac
+
     # Signing key material lives in dedicated PRIVATE repos (Perle keys), cloned
     # FRESH on the build HOST and WIPED right after use (secret key material
     # never lingers on disk). build-vyos-image discovers the relevant key files
