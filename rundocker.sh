@@ -62,7 +62,6 @@ docker run --rm $DFLAGS \
   --privileged --sysctl net.ipv6.conf.lo.disable_ipv6=0 \
   -e PATH=/opt/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin$EXTRA_PATH \
   -e IGOS_SECURE="$IGOS_SECURE" \
-  -e IGOS_FUSED="$IGOS_FUSED" \
   -e IGOS_SIGNED_IMAGES="$IGOS_SIGNED_IMAGES" \
   -h vyos-build \
   -v $(pwd):/vyos -v /dev:/dev -v /etc/fstab:/etc/fstab \

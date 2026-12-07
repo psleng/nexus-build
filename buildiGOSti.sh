@@ -70,17 +70,6 @@ SBKEYS_DIR="${SBKEYS_DIR:-$ROOTDIR/sbkeys}"
 # TI K3 MPK boot-signing key (custMpk). Override with MPKKEYS_DIR / MPKKEYS_REPO_URL.
 MPKKEYS_REPO_URL="${MPKKEYS_REPO_URL:-git@github.com:Perle-Systems-Limited/mpkkeys.git}"
 MPKKEYS_DIR="${MPKKEYS_DIR:-$ROOTDIR/mpkkeys}"
-# Boot image for fused (HS-SE) SoCs: buildiGOSti2.sh packages the HS-SE
-# tiboot3 as tiboot3.bin. A fused SoC runs only images signed with our MPK.
-case "${IGOS_FUSED:-}" in
-    1|true|yes|on)
-        case "${IGOS_SECURE:-}" in
-            1|true|yes|on) echo "I: IGOS_FUSED set -> boot image for fused (HS-SE) SoCs" ;;
-            *) echo "E: IGOS_FUSED needs IGOS_SECURE=1: a fused SoC runs only images signed with our MPK"
-               exit 1 ;;
-        esac
-        ;;
-esac
 UBOOT_SB_ENV=""
 MPK_SIGN_ENV=""
 SBKEYS_CLONED=""
@@ -121,7 +110,7 @@ case "${IGOS_SECURE:-}" in
 esac
 
 # Not exec'd: keep control so the sbkeys/mpkkeys clones are wiped after the build.
-sudo KEEP_BSP_SOURCES=1 NEXUS_ROOT="$ROOTDIR" TI_BDEBSTRAP_HOME="$TI_HOME" IGOS_FUSED="${IGOS_FUSED:-}" $UBOOT_SB_ENV $MPK_SIGN_ENV "$TI_HOME"/buildiGOSti2.sh "$@"
+sudo KEEP_BSP_SOURCES=1 NEXUS_ROOT="$ROOTDIR" TI_BDEBSTRAP_HOME="$TI_HOME" $UBOOT_SB_ENV $MPK_SIGN_ENV "$TI_HOME"/buildiGOSti2.sh "$@"
 rc=$?
 [ -n "$SBKEYS_CLONED" ] && rm -rf "$SBKEYS_DIR"
 [ -n "$MPKKEYS_CLONED" ] && rm -rf "$MPKKEYS_DIR"
