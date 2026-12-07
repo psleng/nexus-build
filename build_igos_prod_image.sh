@@ -161,6 +161,20 @@ case "${IGOS_SECURE:-}" in
         fi
         ;;
 esac
+# The SoC type the u-boot was packaged for (u-boot package /usr/lib/u-boot/
+# soc_type; packages without it are HS-FS) must be the one asked for: an HS-SE
+# tiboot3 does not boot an unfused SoC, nor an HS-FS one a fused SoC.
+UBOOT_SOC_MARKER="$ISO_MNT/boot/u-boot/soc_type"
+UBOOT_SOC=$(cat "$UBOOT_SOC_MARKER" 2>/dev/null || echo hs-fs)
+case "${IGOS_FUSED:-}" in
+    1|true|yes|on) WANT_SOC=hs-se ;;
+    *)             WANT_SOC=hs-fs ;;
+esac
+if [ "$UBOOT_SOC" != "$WANT_SOC" ]; then
+    echo "Error: IGOS_FUSED=${IGOS_FUSED:-} wants a $WANT_SOC boot image but the ISO's u-boot is for $UBOOT_SOC SoCs"
+    exit 1
+fi
+echo "U-Boot on the ISO is for $UBOOT_SOC SoCs"
 if [ -n "${IGOS_BOARD:-}" ] && [ -f "$UBOOT_SECURE_MARKER" ]; then
     echo "Secure u-boot on the ISO ($(cat "$UBOOT_SECURE_MARKER" | cut -d' ' -f1)): skipping uEnv.txt; bootcmd is baked into the signed U-Boot"
 else

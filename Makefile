@@ -40,6 +40,10 @@ help:
 	@echo 'Boot image, e.g. "IGOS_SECURE=1 make targ-perle-igos".  The choice is'
 	@echo 'saved in $(DEFS) and reused by "make all".'
 	@echo
+	@echo 'Add IGOS_FUSED=1 (with IGOS_SECURE=1) for boards whose MPK key hash is'
+	@echo 'burned into the SoC (HS-SE): the boot image carries the HS-SE tiboot3.'
+	@echo 'Such an image does not boot an unfused (HS-FS) board, and the reverse.'
+	@echo
 	@echo 'Add IGOS_SIGNED_IMAGES=1 for an image that installs only signed system'
 	@echo 'images ("add system image", GUI, cloud) and signs its own ISO; it needs'
 	@echo 'the minisign-keys repository.  Without it unsigned images are asked'
@@ -90,6 +94,13 @@ ifneq ($(origin IGOS_SECURE),command line)
 IGOS_SECURE := $(shell printenv IGOS_SECURE)
 endif
 
+# Boot image for fused (HS-SE) SoCs: the HS-SE tiboot3 instead of the HS-FS one.
+# Needs IGOS_SECURE (a fused SoC accepts only our MPK signature). Consumed by
+# rundocker.sh/buildiGOSti.sh/build_igos_prod_image.sh, persisted like IGOS_SECURE.
+ifneq ($(origin IGOS_FUSED),command line)
+IGOS_FUSED := $(shell printenv IGOS_FUSED)
+endif
+
 # Signed-images-only build (vyos-build require_image_signature), consumed by
 # rundocker.sh/build_iGOS_TMDS64EVM_fs.sh and persisted like IGOS_SECURE.
 ifneq ($(origin IGOS_SIGNED_IMAGES),command line)
@@ -107,6 +118,7 @@ targ-perle-igos:
 	@echo BUILDTYPE=bookworm-am64xx-igos >> $(DEFS)
 	@echo IGOS_PKGS="$(IGOS_PKGS)" >> $(DEFS)
 	@echo IGOS_SECURE=$(IGOS_SECURE) >> $(DEFS)
+	@echo IGOS_FUSED=$(IGOS_FUSED) >> $(DEFS)
 	@echo IGOS_SIGNED_IMAGES=$(IGOS_SIGNED_IMAGES) >> $(DEFS)
 
 # target build: TI TMDS64EVM board
@@ -117,6 +129,7 @@ targ-ti-am64x:
 	@echo BUILDTYPE=bookworm-am64xx-evm >> $(DEFS)
 	@echo IGOS_PKGS="$(IGOS_PKGS)" >> $(DEFS)
 	@echo IGOS_SECURE=$(IGOS_SECURE) >> $(DEFS)
+	@echo IGOS_FUSED=$(IGOS_FUSED) >> $(DEFS)
 	@echo IGOS_SIGNED_IMAGES=$(IGOS_SIGNED_IMAGES) >> $(DEFS)
 
 # target build: TI J7200 board
@@ -127,6 +140,7 @@ targ-ti-j7200:
 	@echo BUILDTYPE=bookworm-j7200-evm >> $(DEFS)
 	@echo IGOS_PKGS="$(IGOS_PKGS)" >> $(DEFS)
 	@echo IGOS_SECURE=$(IGOS_SECURE) >> $(DEFS)
+	@echo IGOS_FUSED=$(IGOS_FUSED) >> $(DEFS)
 	@echo IGOS_SIGNED_IMAGES=$(IGOS_SIGNED_IMAGES) >> $(DEFS)
 
 # target build: x86_64
