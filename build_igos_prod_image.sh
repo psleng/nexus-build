@@ -161,6 +161,9 @@ case "${IGOS_SECURE:-}" in
         fi
         ;;
 esac
+# Which SoCs the ISO's u-boot boots (u-boot package /usr/lib/u-boot/soc_type:
+# hs-fs, or hs-se for u-boot-<machine>-fused; packages without it are hs-fs)
+echo "U-Boot on the ISO is for $(cat "$ISO_MNT/boot/u-boot/soc_type" 2>/dev/null || echo hs-fs) SoCs"
 if [ -n "${IGOS_BOARD:-}" ] && [ -f "$UBOOT_SECURE_MARKER" ]; then
     echo "Secure u-boot on the ISO ($(cat "$UBOOT_SECURE_MARKER" | cut -d' ' -f1)): skipping uEnv.txt; bootcmd is baked into the signed U-Boot"
 else
